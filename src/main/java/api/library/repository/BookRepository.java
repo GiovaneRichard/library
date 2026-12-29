@@ -3,10 +3,17 @@ package api.library.repository;
 import api.library.model.Author;
 import api.library.model.Book;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+
+/**
+ * @see BookRepositoryTest
+ */
 public interface BookRepository extends JpaRepository<Book, UUID> {
 
     // Query Method
@@ -15,4 +22,21 @@ public interface BookRepository extends JpaRepository<Book, UUID> {
 
     List<Book> findByTitle(String title);
     List<Book> findByIsbn(String isbn);
+
+    // SELECT * FROM book WHERE title=? and price=?
+    List<Book> findByTitleAndPrice(String title, BigDecimal price);
+
+    // SELECT * FROM book WHERE title=? or isbn=?
+    List<Book> findByTitleOrIsbn(String title, String isbn);
+
+    // SELECT * FROM book WHERE publication_date between ? and ?
+    List<Book> findByPublicationDateBetween(LocalDate inicio, LocalDate fim);
+
+    // JPQL -> feferencia as entidades e as propriedades
+    @Query("select b from Book as b order by b.title, b.price")
+    List<Book> getAllBooksOrderByTitleAndPrice();
+
+    @Query("select a from Book as b join b.author a")
+    List<Author> listAuthorsToBook();
+
 }

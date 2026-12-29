@@ -138,4 +138,13 @@ public class AuthorRepositoryTest {
         List<Book> listBooks = bookRepository.findByIsbn("12345678987");
         listBooks.forEach(System.out::println);
     }
+
+    @Test
+    void findByTitleAndPriceTest() {
+        var price = BigDecimal.valueOf(160);
+        var titlePesquisa = "Grande Sertão Veredas";
+
+        List<Book> listBooks = bookRepository.findByTitleAndPrice(titlePesquisa, price);
+        listBooks.forEach(System.out::println);
+    }
 }

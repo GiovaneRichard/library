@@ -86,5 +86,15 @@ class BookRepositoryTest {
         System.out.println(book.getAuthor().getName());
     }
 
+    @Test
+    void listBooksWithQueryJPQL() {
+        var request = repository.getAllBooksOrderByTitleAndPrice();
+        request.forEach(System.out::println);
+    }
 
+    @Test
+    void listAuthorsToBooks() {
+        var request = repository.listAuthorsToBook();
+        request.forEach(System.out::println);
+    }
 }
