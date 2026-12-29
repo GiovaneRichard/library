@@ -2,6 +2,7 @@ package api.library.model;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.ToString;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -10,6 +11,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "author")
 @Data
+@ToString(exclude = "books")
 public class Author {
    @Id
    @GeneratedValue(strategy = GenerationType.UUID)
@@ -24,7 +26,6 @@ public class Author {
    @Column(nullable = false, length = 50)
    private String nationality;
 
-   // @OneToMany(mappedBy = "author")
-   @Transient
+   @OneToMany(mappedBy = "author", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
    private List<Book> books;
 }

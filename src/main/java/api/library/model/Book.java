@@ -3,6 +3,7 @@ package api.library.model;
 import api.library.enums.GenreEnum;
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.ToString;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -11,6 +12,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "book")
 @Data
+@ToString(exclude = "author")
 public class Book {
 
     @Id
@@ -32,7 +34,9 @@ public class Book {
     @Column(precision = 18, scale = 2)
     private BigDecimal price;
 
-    @ManyToOne
+    @ManyToOne(
+            fetch = FetchType.LAZY
+    )
     @JoinColumn(name = "id_author")
     private Author author;
 }

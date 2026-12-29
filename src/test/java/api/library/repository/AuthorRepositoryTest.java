@@ -1,11 +1,15 @@
 package api.library.repository;
 
+import api.library.enums.GenreEnum;
 import api.library.model.Author;
+import api.library.model.Book;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -15,6 +19,8 @@ public class AuthorRepositoryTest {
 
     @Autowired
     AuthorRepository repository;
+    @Autowired
+    BookRepository bookRepository;
 
     @Test
     public void salvarAuthorTest() {
@@ -76,5 +82,60 @@ public class AuthorRepositoryTest {
             var author = existingAuthor.get();
             repository.delete(author);
         }
+    }
+
+    @Test
+    void saveAuthorWithBooksTest() {
+        Author author = new Author();
+        author.setName("Aluísio de Azevedo");
+        author.setNationality("Brasileira");
+        author.setDateBirth(LocalDate.of(1890, 4, 2));
+
+        Book books = new Book();
+        books.setIsbn("1234567822455");
+        books.setTitle("O Homem");
+        books.setGenre(GenreEnum.ROMANCE);
+        books.setPrice(BigDecimal.valueOf(156,99));
+        books.setPublicationDate(LocalDate.of(1980, 1, 12));
+        books.setAuthor(author);
+
+        Book books2 = new Book();
+        books2.setIsbn("12345678741455");
+        books2.setTitle("O Homem 2");
+        books2.setGenre(GenreEnum.ROMANCE);
+        books2.setPrice(BigDecimal.valueOf(180));
+        books2.setPublicationDate(LocalDate.of(1980, 1, 12));
+        books2.setAuthor(author);
+
+        author.setBooks(new ArrayList<>());
+        author.getBooks().add(books);
+        author.getBooks().add(books2);
+
+        repository.save(author);
+
+        bookRepository.saveAll(author.getBooks());
+    }
+
+    @Test
+    void listBookAuthorTest() {
+        var id = UUID.fromString("92b858f2-01a1-443d-b5a4-08ea6f401440");
+        var author = repository.findById(id).get();
+
+        List<Book> listBooks = bookRepository.findByAuthor(author);
+        author.setBooks(listBooks);
+
+        author.getBooks().forEach(System.out::println);
+    }
+
+    @Test
+    void findByTitleTest() {
+        List<Book> listBooks = bookRepository.findByTitle("O Homem");
+        listBooks.forEach(System.out::println);
+    }
+
+    @Test
+    void findByIsbnTest() {
+        List<Book> listBooks = bookRepository.findByIsbn("12345678987");
+        listBooks.forEach(System.out::println);
     }
 }
