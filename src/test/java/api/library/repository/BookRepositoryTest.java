@@ -111,7 +111,13 @@ class BookRepositoryTest {
     }
 
     @Test
-    void listBookForGenre() {
+    void listBookForGenreTest() {
+        var request = repository.findByGenre(GenreEnum.ROMANCE, "title");
+        request.forEach(System.out::println);
+    }
+
+    @Test
+    void listBookForGenrePositionalParametersTest() {
         var request = repository.findByGenre(GenreEnum.ROMANCE, "title");
         request.forEach(System.out::println);
     }

@@ -59,7 +59,6 @@ public interface BookRepository extends JpaRepository<Book, UUID> {
                            @Param("paramOrder") String nomePropriedade);
 
     // positional parameters
-    @Query("select b from Book b where b.genre = :genre order by :paramOrder")
-    List<Book> findByGenrePositionalParameters(@Param("genre") GenreEnum genreBook,
-                           @Param("paramOrder") String nomePropriedade);
+    @Query("select b from Book b where b.genre = ?1 order by ?2")
+    List<Book> findByGenrePositionalParameters(GenreEnum genreBook, String nomePropriedade);
 }
