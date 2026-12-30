@@ -87,4 +87,26 @@ public class AuthorController {
 
         return ResponseEntity.ok(listAuthor);
     }
+
+    @PutMapping("{id}")
+    public ResponseEntity<Void> atualizar(
+            @PathVariable("id") String id,
+            @RequestBody AuthorDto dto) {
+
+        var idAuthor = UUID.fromString(id);
+        Optional<Author> authorOptional = service.getAuthorById(idAuthor);
+
+        if(authorOptional.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        var author = authorOptional.get();
+        author.setName(dto.name());
+        author.setDateBirth(dto.dateBirth());
+        author.setNationality(dto.nationality());
+
+        service.updateAuthor(author);
+
+        return ResponseEntity.noContent().build();
+    }
 }

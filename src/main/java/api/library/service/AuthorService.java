@@ -21,6 +21,14 @@ public class AuthorService {
         return repository.save(author);
     }
 
+    public void updateAuthor(Author author) {
+        if(author.getId() == null) {
+            throw new IllegalArgumentException("Para atuaizar é necessário que o autor esteja cadastrado!");
+        }
+
+        repository.save(author);
+    }
+
     public Optional<Author> getAuthorById(UUID id) {
         return repository.findById(id);
     }
