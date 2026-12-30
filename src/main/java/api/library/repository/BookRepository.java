@@ -1,9 +1,11 @@
 package api.library.repository;
 
+import api.library.enums.GenreEnum;
 import api.library.model.Author;
 import api.library.model.Book;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -39,4 +41,25 @@ public interface BookRepository extends JpaRepository<Book, UUID> {
     @Query("select a from Book as b join b.author a")
     List<Author> listAuthorsToBook();
 
+    @Query("select distinct b.title from Book b")
+    List<String> listNamesBooksDistincts();
+
+    @Query("""
+        select b.genre
+        from Book b
+        join b.author a
+        where a.nationality = 'Brasileira'
+        order by b.genre
+    """)
+    List<String> listGenrsAuthorBrazilian();
+
+    // named parameters -> PARAMETROS NOMEADOS
+    @Query("select b from Book b where b.genre = :genre order by :paramOrder")
+    List<Book> findByGenre(@Param("genre") GenreEnum genreBook,
+                           @Param("paramOrder") String nomePropriedade);
+
+    // positional parameters
+    @Query("select b from Book b where b.genre = :genre order by :paramOrder")
+    List<Book> findByGenrePositionalParameters(@Param("genre") GenreEnum genreBook,
+                           @Param("paramOrder") String nomePropriedade);
 }

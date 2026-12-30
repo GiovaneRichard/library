@@ -93,8 +93,26 @@ class BookRepositoryTest {
     }
 
     @Test
-    void listAuthorsToBooks() {
+    void listAuthorsToBooksTest() {
         var request = repository.listAuthorsToBook();
+        request.forEach(System.out::println);
+    }
+
+    @Test
+    void listNamesBooksDistinctsTest() {
+        var request = repository.listNamesBooksDistincts();
+        request.forEach(System.out::println);
+    }
+
+    @Test
+    void listGenresAuthorsBrazilianTest() {
+        var request = repository.listGenrsAuthorBrazilian();
+        request.forEach(System.out::println);
+    }
+
+    @Test
+    void listBookForGenre() {
+        var request = repository.findByGenre(GenreEnum.ROMANCE, "title");
         request.forEach(System.out::println);
     }
 }
