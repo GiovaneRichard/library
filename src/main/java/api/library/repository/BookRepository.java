@@ -4,8 +4,10 @@ import api.library.enums.GenreEnum;
 import api.library.model.Author;
 import api.library.model.Book;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -61,4 +63,14 @@ public interface BookRepository extends JpaRepository<Book, UUID> {
     // positional parameters
     @Query("select b from Book b where b.genre = ?1 order by ?2")
     List<Book> findByGenrePositionalParameters(GenreEnum genreBook, String nomePropriedade);
+
+    @Modifying
+    @Transactional
+    @Query("delete from Book where genre = ?1")
+    void deleteByGenre(GenreEnum genre);
+
+    @Modifying
+    @Transactional
+    @Query("update Book set publicationDate = ?1")
+    void updatePublicationDate(LocalDate newDate);
 }

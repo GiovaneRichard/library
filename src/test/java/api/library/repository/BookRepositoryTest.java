@@ -25,11 +25,11 @@ class BookRepositoryTest {
     @Test
     void saveBookTest() {
         Book book = new Book();
-        book.setIsbn("12345678987");
-        book.setTitle("Grande Sertão Veredas");
-        book.setGenre(GenreEnum.ROMANCE);
-        book.setPrice(BigDecimal.valueOf(156,99));
-        book.setPublicationDate(LocalDate.of(1980, 1, 12));
+        book.setIsbn("12345671287");
+        book.setTitle("Livro teste deleção");
+        book.setGenre(GenreEnum.AVENTURA);
+        book.setPrice(BigDecimal.valueOf(130.20));
+        book.setPublicationDate(LocalDate.of(1970, 1, 1));
 
         Author author = authorRepository
                 .findById(UUID.fromString("8538bb7b-af8b-488e-9d6d-016f43153ea0"))
@@ -120,5 +120,15 @@ class BookRepositoryTest {
     void listBookForGenrePositionalParametersTest() {
         var request = repository.findByGenre(GenreEnum.ROMANCE, "title");
         request.forEach(System.out::println);
+    }
+
+    @Test
+    void deleteBookForGenreTest() {
+        repository.deleteByGenre(GenreEnum.AVENTURA);
+    }
+
+    @Test
+    void updatePublicationDateTest() {
+        repository.updatePublicationDate(LocalDate.of(2000, 1, 5));
     }
 }
