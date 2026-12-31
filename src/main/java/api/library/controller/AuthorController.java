@@ -1,6 +1,7 @@
 package api.library.controller;
 
 import api.library.controller.dto.AuthorDto;
+import api.library.controller.dto.ErroResposta;
 import api.library.model.Author;
 import api.library.service.AuthorService;
 import org.springframework.http.HttpStatus;
