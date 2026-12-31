@@ -5,6 +5,7 @@ import api.library.model.Author;
 import api.library.repository.AuthorRepository;
 import api.library.repository.BookRepository;
 import api.library.validator.AuthorValidator;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -12,6 +13,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
+// @RequiredArgsConstructor
 public class AuthorService {
 
     private final AuthorRepository repository;

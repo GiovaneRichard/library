@@ -6,6 +6,7 @@ import api.library.exceptions.OperacaoNaoPermitidaException;
 import api.library.exceptions.RegistroDuplicadoException;
 import api.library.model.Author;
 import api.library.service.AuthorService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,7 +29,7 @@ public class AuthorController {
     }
 
     @PostMapping
-    public ResponseEntity<Object> salvar(@RequestBody AuthorDto author) {
+    public ResponseEntity<Object> salvar(@RequestBody @Valid AuthorDto author) {
         try {
             Author authorEntity = author.mapearParaAutor();
             service.saveAuthor(authorEntity);
@@ -104,7 +105,7 @@ public class AuthorController {
     @PutMapping("{id}")
     public ResponseEntity<Object> atualizar(
             @PathVariable("id") String id,
-            @RequestBody AuthorDto dto) {
+            @RequestBody @Valid AuthorDto dto) {
 
         try {
             var idAuthor = UUID.fromString(id);
