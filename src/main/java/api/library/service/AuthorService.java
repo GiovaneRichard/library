@@ -1,7 +1,10 @@
 package api.library.service;
 
+import api.library.exceptions.OperacaoNaoPermitidaException;
 import api.library.model.Author;
 import api.library.repository.AuthorRepository;
+import api.library.repository.BookRepository;
+import api.library.validator.AuthorValidator;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -12,12 +15,17 @@ import java.util.UUID;
 public class AuthorService {
 
     private final AuthorRepository repository;
+    private final AuthorValidator validator;
+    private final BookRepository bookRepository;
 
-    public AuthorService(AuthorRepository repository) {
+    public AuthorService(AuthorRepository repository, AuthorValidator validator, BookRepository bookRepository) {
         this.repository = repository;
+        this.validator = validator;
+        this.bookRepository = bookRepository;
     }
 
     public Author saveAuthor(Author author) {
+        validator.validar(author);
         return repository.save(author);
     }
 
@@ -26,6 +34,7 @@ public class AuthorService {
             throw new IllegalArgumentException("Para atuaizar é necessário que o autor esteja cadastrado!");
         }
 
+        validator.validar(author);
         repository.save(author);
     }
 
@@ -34,6 +43,9 @@ public class AuthorService {
     }
 
     public void deleteAuthor(Author author) {
+        if(hasBook(author)) {
+            throw new OperacaoNaoPermitidaException("Não é permitido excluir um autor com livros cadastrados!");
+        }
         repository.delete(author);
     }
 
@@ -51,5 +63,9 @@ public class AuthorService {
         }
 
         return repository.findAll();
+    }
+
+    public boolean hasBook(Author author) {
+        return bookRepository.existsByAuthor(author);
     }
 }
