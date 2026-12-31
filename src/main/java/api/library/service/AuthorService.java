@@ -6,6 +6,8 @@ import api.library.repository.AuthorRepository;
 import api.library.repository.BookRepository;
 import api.library.validator.AuthorValidator;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Example;
+import org.springframework.data.domain.ExampleMatcher;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -69,5 +71,20 @@ public class AuthorService {
 
     public boolean hasBook(Author author) {
         return bookRepository.existsByAuthor(author);
+    }
+
+    public List<Author> searchByExample(String nome, String nacionalidade) {
+        var author = new Author();
+        author.setName(nome);
+        author.setNationality(nacionalidade);
+
+        ExampleMatcher matcher = ExampleMatcher
+                .matching()
+                .withIgnoreNullValues()
+                .withIgnoreCase()
+                .withStringMatcher(ExampleMatcher.StringMatcher.CONTAINING);
+
+        Example<Author> authorExample = Example.of(author, matcher);
+        return repository.findAll(authorExample);
     }
 }

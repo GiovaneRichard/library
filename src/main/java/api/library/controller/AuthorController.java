@@ -91,7 +91,7 @@ public class AuthorController {
             @RequestParam(value = "nome", required = false) String nome,
             @RequestParam(value = "nacionalidade", required = false) String nacionalidade) {
 
-        List<Author> result = service.searchAuthor(nome, nacionalidade);
+        List<Author> result = service.searchByExample(nome, nacionalidade);
         List<AuthorDto> listAuthor = result.stream().map(author -> new AuthorDto(
                 author.getId(),
                 author.getName(),
