@@ -2,6 +2,7 @@ package api.library.controller;
 
 import api.library.controller.dto.AuthorDto;
 import api.library.controller.dto.ErroResposta;
+import api.library.exceptions.OperacaoNaoPermitidaException;
 import api.library.exceptions.RegistroDuplicadoException;
 import api.library.model.Author;
 import api.library.service.AuthorService;
@@ -67,16 +68,21 @@ public class AuthorController {
     }
 
     @DeleteMapping("{id}")
-    public ResponseEntity<Void> delete(@PathVariable("id") String id) {
-        var idAuthor = UUID.fromString(id);
-        Optional<Author> authorOptional = service.getAuthorById(idAuthor);
+    public ResponseEntity<Object> delete(@PathVariable("id") String id) {
+        try {
+            var idAuthor = UUID.fromString(id);
+            Optional<Author> authorOptional = service.getAuthorById(idAuthor);
 
-        if(authorOptional.isEmpty()) {
-            return ResponseEntity.notFound().build();
+            if(authorOptional.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+
+            service.deleteAuthor(authorOptional.get());
+            return ResponseEntity.noContent().build();
+        } catch (OperacaoNaoPermitidaException e) {
+            var erroResposta = ErroResposta.respostaPadrao(e.getMessage());
+            return ResponseEntity.status(erroResposta.status()).body(erroResposta);
         }
-
-        service.deleteAuthor(authorOptional.get());
-        return ResponseEntity.noContent().build();
     }
 
     @GetMapping
