@@ -2,6 +2,7 @@ package api.library.service;
 
 import api.library.model.Author;
 import api.library.repository.AuthorRepository;
+import api.library.validator.AuthorValidator;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -12,12 +13,15 @@ import java.util.UUID;
 public class AuthorService {
 
     private final AuthorRepository repository;
+    private final AuthorValidator validator;
 
-    public AuthorService(AuthorRepository repository) {
+    public AuthorService(AuthorRepository repository, AuthorValidator validator) {
         this.repository = repository;
+        this.validator = validator;
     }
 
     public Author saveAuthor(Author author) {
+        validator.validar(author);
         return repository.save(author);
     }
 
@@ -26,6 +30,7 @@ public class AuthorService {
             throw new IllegalArgumentException("Para atuaizar é necessário que o autor esteja cadastrado!");
         }
 
+        validator.validar(author);
         repository.save(author);
     }
 

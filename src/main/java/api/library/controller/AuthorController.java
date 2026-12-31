@@ -2,6 +2,7 @@ package api.library.controller;
 
 import api.library.controller.dto.AuthorDto;
 import api.library.controller.dto.ErroResposta;
+import api.library.exceptions.RegistroDuplicadoException;
 import api.library.model.Author;
 import api.library.service.AuthorService;
 import org.springframework.http.HttpStatus;
@@ -26,18 +27,23 @@ public class AuthorController {
     }
 
     @PostMapping
-    public ResponseEntity<Void> salvar(@RequestBody AuthorDto author) {
-        Author authorEntity = author.mapearParaAutor();
-        service.saveAuthor(authorEntity);
+    public ResponseEntity<Object> salvar(@RequestBody AuthorDto author) {
+        try {
+            Author authorEntity = author.mapearParaAutor();
+            service.saveAuthor(authorEntity);
 
-        // http://localhost:8080/autores/id
-        URI location = ServletUriComponentsBuilder
-                .fromCurrentRequest()
-                .path("/{id}")
-                .buildAndExpand(authorEntity.getId())
-                .toUri();
+            // http://localhost:8080/autores/id
+            URI location = ServletUriComponentsBuilder
+                    .fromCurrentRequest()
+                    .path("/{id}")
+                    .buildAndExpand(authorEntity.getId())
+                    .toUri();
 
-        return  ResponseEntity.created(location).build();
+            return ResponseEntity.created(location).build();
+        } catch (RegistroDuplicadoException e) {
+            var erroDTO = ErroResposta.conflito(e.getMessage());
+            return ResponseEntity.status(erroDTO.status()).body(erroDTO);
+        }
     }
 
     @GetMapping("{id}")
@@ -90,24 +96,29 @@ public class AuthorController {
     }
 
     @PutMapping("{id}")
-    public ResponseEntity<Void> atualizar(
+    public ResponseEntity<Object> atualizar(
             @PathVariable("id") String id,
             @RequestBody AuthorDto dto) {
 
-        var idAuthor = UUID.fromString(id);
-        Optional<Author> authorOptional = service.getAuthorById(idAuthor);
+        try {
+            var idAuthor = UUID.fromString(id);
+            Optional<Author> authorOptional = service.getAuthorById(idAuthor);
 
-        if(authorOptional.isEmpty()) {
-            return ResponseEntity.notFound().build();
+            if (authorOptional.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+
+            var author = authorOptional.get();
+            author.setName(dto.name());
+            author.setDateBirth(dto.dateBirth());
+            author.setNationality(dto.nationality());
+
+            service.updateAuthor(author);
+
+            return ResponseEntity.noContent().build();
+        } catch (RegistroDuplicadoException e) {
+            var erroDTO = ErroResposta.conflito(e.getMessage());
+            return ResponseEntity.status(erroDTO.status()).body(erroDTO);
         }
-
-        var author = authorOptional.get();
-        author.setName(dto.name());
-        author.setDateBirth(dto.dateBirth());
-        author.setNationality(dto.nationality());
-
-        service.updateAuthor(author);
-
-        return ResponseEntity.noContent().build();
     }
 }
